@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0e14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Crypto Screener for Android (Vela by LuxAlgo)</title>
+    <style>
+        :root {
+            --bg-dark: #0b0e14;
+            --bg-card: #151b26;
+            --bg-card-hover: #1c2433;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --accent-green: #238636;
+            --accent-red: #da3633;
+            --vela-purple: #a855f7;
+            --vela-cyan: #38bdf8;
+            --vela-gradient: linear-gradient(135deg, #a855f7 0%, #38bdf8 100%);
+            --card-border: #21262d;
+            --star-gold: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 75px;
+            overflow-x: hidden;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(11, 14, 20, 0.96);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 10px 14px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--vela-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 2px 8px rgba(168, 85, 247, 0.4);
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            background: var(--vela-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* Settings Bar */
+        .settings-bar {
+            background: linear-gradient(90deg, #1c1333 0%, #111e33 100%);
+            border: 1px solid #3b2a63;
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.78rem;
+            margin-bottom: 8px;
+        }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .settings-label {
+            color: #c084fc;
+            font-weight: 600;
+        }
+
+        .settings-selects {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mini-select {
+            background: #231842;
+            color: #f0f6fc;
+            border: 1px solid #5b3d99;
+            border-radius: 6px;
+            padding: 4px 6px;
+            font-size: 0.76rem;
+            outline: none;
+        }
+
+        /* Search input */
+        .search-box {
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 9px 12px 9px 36px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: #38bdf8;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* Filter Pills */
+        .filters-scroll {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+
+        .filters-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-pill {
+            flex-shrink: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-pill.active {
+            background: var(--vela-gradient);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 2px 6px rgba(168, 85, 247, 0.3);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .pulse-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            margin-right: 4px;
+            animation: livePulse 2s infinite;
+        }
+
+        @keyframes livePulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Coin Cards Container */
+        .coins-container {
+            padding: 0 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .coin-card {
+            background: var(--bg-card);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coin-card:active {
+            transform: scale(0.98);
+            background: var(--bg-card-hover);
+            border-color: #38bdf8;
+        }
+
+        .coin-card::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3.5px;
+        }
+
+        .coin-card.up::after {
+            background: var(--accent-green);
+        }
+
+        .coin-card.down::after {
+            background: var(--accent-red);
+        }
+
+        .coin-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 105px;
+        }
+
+        .coin-star {
+            font-size: 18px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .coin-star.active {
+            color: var(--star-gold);
+        }
+
+        .coin-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .coin-symbol {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .vela-tag {
+            font-size: 0.62rem;
+            padding: 1px 4px;
+            border-radius: 4px;
+            background: rgba(168, 85, 247, 0.2);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            font-weight: 600;
+        }
+
+        .coin-volume {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .coin-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 28px;
+            max-width: 80px;
+        }
+
+        .sparkline {
+            width: 100%;
+            height: 24px;
+        }
+
+        .coin-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            min-width: 85px;
+        }
+
+        .coin-price {
+            font-size: 0.98rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
+        }
+
+        .coin-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 5px;
+            margin-top: 2px;
+        }
+
+        .coin-change.up {
+            background: rgba(35, 134, 54, 0.2);
+            color: #3fb950;
+        }
+
+        .coin-change.down {
+            background: rgba(218, 54, 51, 0.2);
+            color: #f85149;
+        }
+
+        .coin-substats {
+            font-size: 0.64rem;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(11, 14, 20, 0.96);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--card-border);
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 20px;
+            color: var(--text-secondary);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 75px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1f2937;
+            border: 1px solid #374151;
+            color: #f3f4f6;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 200;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <div class="brand">
+                <div class="brand-icon">🚀</div>
+                <div class="brand-title">Vela Screener</div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="fetchMarketData(true)">↻ Обновить</button>
+            </div>
+        </div>
+
+        <div class="settings-bar">
+            <div class="settings-row">
+                <span class="settings-label">📡 Рынок:</span>
+                <div class="settings-selects">
+                    <select id="marketSourceSelect" class="mini-select" onchange="onSourceChange()">
+                        <option value="binance" selected>🟡 Binance Spot (800 пар)</option>
+                        <option value="gateio">🌐 Все монеты / Gate.io (2000+ пар)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="settings-row">
+                <span class="settings-label">🎯 Биржа в Vela:</span>
+                <div class="settings-selects">
+                    <select id="velaExchangeSelect" class="mini-select" onchange="saveSettings()">
+                        <option value="AUTO" selected>⚡ Авто (Vela найдет биржу)</option>
+                        <option value="BINANCE">Binance</option>
+                        <option value="BYBIT">Bybit</option>
+                        <option value="OKX">OKX</option>
+                        <option value="GATEIO">Gate.io</option>
+                    </select>
+                    <select id="velaTfSelect" class="mini-select" onchange="saveSettings()">
+                        <option value="1">1м</option>
+                        <option value="5">5м</option>
+                        <option value="15" selected>15м</option>
+                        <option value="1h">1ч</option>
+                        <option value="4h">4ч</option>
+                        <option value="D">1Д</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Поиск монеты (BTC, SOL, DOGE, PEPE...)" oninput="filterAndRender()">
+        </div>
+
+        <div class="filters-scroll">
+            <button class="filter-pill active" data-filter="all" onclick="setFilter('all', this)">🔥 Все</button>
+            <button class="filter-pill" data-filter="favs" onclick="setFilter('favs', this)">⭐ Избранное (<span id="favCount">0</span>)</button>
+            <button class="filter-pill" data-filter="gainers" onclick="setFilter('gainers', this)">🚀 Рост 24ч</button>
+            <button class="filter-pill" data-filter="losers" onclick="setFilter('losers', this)">📉 Падение 24ч</button>
+            <button class="filter-pill" data-filter="volume" onclick="setFilter('volume', this)">💎 Топ Объем</button>
+            <button class="filter-pill" data-filter="volatility" onclick="setFilter('volatility', this)">⚡ Волатильность</button>
+        </div>
+    </header>
+
+    <div class="status-bar">
+        <div><span class="pulse-dot"></span> <span id="statusText">Загрузка котировок...</span></div>
+        <div id="coinsCountText">0 монет</div>
+    </div>
+
+    <main class="coins-container" id="coinsContainer"></main>
+
+    <div class="toast" id="toast"></div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+            <span style="font-size: 16px;">📊</span>
+            <span>Скринер</span>
+        </div>
+        <div class="nav-item" onclick="setFilter('favs', document.querySelector('[data-filter=favs]'))">
+            <span style="font-size: 16px;">⭐</span>
+            <span>Избранное</span>
+        </div>
+        <div class="nav-item" onclick="showHelpModal()">
+            <span style="font-size: 16px;">ℹ️</span>
+            <span>Помощь</span>
+        </div>
+    </nav>
+
+    <script>
+        let allCoins = [];
+        let favorites = JSON.parse(localStorage.getItem('vela_screener_favs') || '["BTCUSDT", "ETHUSDT", "SOLUSDT", "DOGEUSDT"]');
+        let currentFilter = 'all';
+
+        function loadSettings() {
+            const ex = localStorage.getItem('vela_exchange') || 'AUTO';
+            const tf = localStorage.getItem('vela_timeframe') || '15';
+            const src = localStorage.getItem('vela_market_src') || 'binance';
+
+            document.getElementById('velaExchangeSelect').value = ex;
+            document.getElementById('velaTfSelect').value = tf;
+            document.getElementById('marketSourceSelect').value = src;
+            updateFavCount();
+        }
+
+        function saveSettings() {
+            const ex = document.getElementById('velaExchangeSelect').value;
+            const tf = document.getElementById('velaTfSelect').value;
+            const src = document.getElementById('marketSourceSelect').value;
+
+            localStorage.setItem('vela_exchange', ex);
+            localStorage.setItem('vela_timeframe', tf);
+            localStorage.setItem('vela_market_src', src);
+            showToast(`Настройки: ${ex} · ${tf}`);
+        }
+
+        function onSourceChange() {
+            saveSettings();
+            fetchMarketData(true);
+        }
+
+        function updateFavCount() {
+            document.getElementById('favCount').textContent = favorites.length;
+        }
+
+        function toggleFavorite(symbol, e) {
+            if (e) e.stopPropagation();
+            const idx = favorites.indexOf(symbol);
+            if (idx > -1) {
+                favorites.splice(idx, 1);
+                showToast(`Удалено: ${symbol}`);
+            } else {
+                favorites.push(symbol);
+                showToast(`В избранном: ${symbol}`);
+            }
+            localStorage.setItem('vela_screener_favs', JSON.stringify(favorites));
+            updateFavCount();
+            filterAndRender();
+        }
+
+        function setFilter(filterName, btn) {
+            currentFilter = filterName;
+            document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            filterAndRender();
+        }
+
+        // Open in Vela by LuxAlgo on Android
+        function openCoinInVela(symbol, e) {
+            if (e) e.stopPropagation();
+
+            const exchange = document.getElementById('velaExchangeSelect').value;
+            const tf = document.getElementById('velaTfSelect').value;
+
+            let clean = symbol.replace(/[\/\-_]/g, '').toUpperCase();
+            if ((exchange === 'BINANCE' || exchange === 'BYBIT' || exchange === 'OKX') && clean.endsWith('USD') && !clean.endsWith('USDT')) {
+                clean = clean + 'T';
+            }
+
+            // If AUTO is selected, we pass pure symbol so Vela finds whatever exchange actually trades it!
+            const formattedSymbol = (exchange !== 'AUTO') ? `${exchange}:${clean}` : clean;
+
+            // Web URL
+            const webUrl = `https://vela.luxalgo.com/chart?symbol=${encodeURIComponent(formattedSymbol)}&tf=${encodeURIComponent(tf)}`;
+
+            // Android Intent URL targeting Vela app (com.luxalgo.vela)
+            const isAndroid = /Android/i.test(navigator.userAgent);
+            const androidIntent = `intent://vela.luxalgo.com/chart?symbol=${encodeURIComponent(formattedSymbol)}&tf=${encodeURIComponent(tf)}#Intent;scheme=https;package=com.luxalgo.vela;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+
+            showToast(`🚀 Запуск Vela: ${formattedSymbol}`);
+
+            if (isAndroid) {
+                window.location.href = androidIntent;
+                setTimeout(() => {
+                    if (document.hasFocus()) {
+                        window.location.href = webUrl;
+                    }
+                }, 1200);
+            } else {
+                window.open(webUrl, '_blank');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // Fetch Live Market Data
+        async function fetchMarketData(force = false) {
+            const src = document.getElementById('marketSourceSelect').value;
+            document.getElementById('statusText').textContent = 'Загрузка рынка...';
+
+            try {
+                let formatted = [];
+
+                if (src === 'binance') {
+                    // Binance Official Public API (CORS enabled worldwide)
+                    const res = await fetch('https://data-api.binance.vision/api/v3/ticker/24hr', { signal: AbortSignal.timeout(8000) });
+                    const data = await res.json();
+
+                    formatted = data
+                        .filter(item => item.symbol.endsWith('USDT'))
+                        .map(item => {
+                            const price = parseFloat(item.lastPrice) || 0;
+                            const change = parseFloat(item.priceChangePercent) || 0;
+                            const vol = parseFloat(item.quoteVolume) || 0;
+                            const high = parseFloat(item.highPrice) || price;
+                            const low = parseFloat(item.lowPrice) || price;
+                            const spread = (high && low) ? (((high - low) / low) * 100) : 0;
+                            const base = item.symbol.replace('USDT', '');
+
+                            return {
+                                symbol: item.symbol,
+                                base: base,
+                                price: price,
+                                change24h: change,
+                                volume24h: vol,
+                                high24h: high,
+                                low24h: low,
+                                spread: spread,
+                                exchange: 'BINANCE'
+                            };
+                        })
+                        .filter(c => c.volume24h > 25000);
+
+                } else {
+                    // Gate.io Spot tickers (2000+ altcoins)
+                    const res = await fetch('https://api.gateio.ws/api/v4/spot/tickers', { signal: AbortSignal.timeout(8000) });
+                    const data = await res.json();
+
+                    formatted = data
+                        .filter(item => item.currency_pair.endsWith('_USDT'))
+                        .map(item => {
+                            const sym = item.currency_pair.replace('_', '');
+                            const price = parseFloat(item.last) || 0;
+                            const change = parseFloat(item.change_percentage) || 0;
+                            const vol = parseFloat(item.quote_volume) || 0;
+                            const high = parseFloat(item.high_24h) || price;
+                            const low = parseFloat(item.low_24h) || price;
+                            const spread = (high && low) ? (((high - low) / low) * 100) : 0;
+
+                            return {
+                                symbol: sym,
+                                base: item.currency_pair.split('_')[0],
+                                price: price,
+                                change24h: change,
+                                volume24h: vol,
+                                high24h: high,
+                                low24h: low,
+                                spread: spread,
+                                exchange: 'GATEIO'
+                            };
+                        })
+                        .filter(c => c.volume24h > 10000);
+                }
+
+                allCoins = formatted;
+                document.getElementById('statusText').textContent = `Онлайн (${new Date().toLocaleTimeString()})`;
+                filterAndRender();
+
+            } catch (err) {
+                console.error('Error loading market data:', err);
+                document.getElementById('statusText').textContent = 'Ошибка обновления';
+                showToast('Ошибка сети при загрузке');
+            }
+        }
+
+        function filterAndRender() {
+            const query = (document.getElementById('searchInput').value || '').trim().toUpperCase();
+            let filtered = allCoins.slice();
+
+            if (query) {
+                filtered = filtered.filter(c => c.symbol.toUpperCase().includes(query) || (c.base && c.base.toUpperCase().includes(query)));
+            }
+
+            if (currentFilter === 'favs') {
+                filtered = filtered.filter(c => favorites.includes(c.symbol));
+            } else if (currentFilter === 'gainers') {
+                filtered.sort((a, b) => b.change24h - a.change24h);
+            } else if (currentFilter === 'losers') {
+                filtered.sort((a, b) => a.change24h - b.change24h);
+            } else if (currentFilter === 'volume') {
+                filtered.sort((a, b) => b.volume24h - a.volume24h);
+            } else if (currentFilter === 'volatility') {
+                filtered.sort((a, b) => b.spread - a.spread);
+            }
+
+            if (currentFilter === 'all' && !query) {
+                filtered.sort((a, b) => b.volume24h - a.volume24h);
+            }
+
+            const displayList = filtered.slice(0, 150);
+            document.getElementById('coinsCountText').textContent = `${filtered.length} пар`;
+
+            const container = document.getElementById('coinsContainer');
+
+            if (displayList.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div style="font-size: 2.5rem; opacity: 0.5;">🔎</div>
+                        <h3 style="margin: 8px 0 4px 0;">Ничего не найдено</h3>
+                        <p style="font-size: 0.82rem;">Попробуйте другой запрос</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = displayList.map(coin => {
+                const isFav = favorites.includes(coin.symbol);
+                const isUp = coin.change24h >= 0;
+                const changeSign = isUp ? '+' : '';
+                const changeClass = isUp ? 'up' : 'down';
+
+                let priceFormatted = coin.price.toFixed(2);
+                if (coin.price < 1) priceFormatted = coin.price.toPrecision(4);
+                if (coin.price < 0.0001) priceFormatted = coin.price.toFixed(8);
+
+                let volFormatted = '$' + (coin.volume24h / 1e6).toFixed(1) + 'M';
+                if (coin.volume24h < 1e6) volFormatted = '$' + (coin.volume24h / 1e3).toFixed(0) + 'K';
+
+                const sparklineSvg = generateMiniSparklineSvg(isUp);
+
+                return `
+                    <div class="coin-card ${changeClass}" onclick="openCoinInVela('${coin.symbol}', event)">
+                        <div class="coin-left">
+                            <span class="coin-star ${isFav ? 'active' : ''}" onclick="toggleFavorite('${coin.symbol}', event)">${isFav ? '★' : '☆'}</span>
+                            <div class="coin-meta">
+                                <div class="coin-symbol">
+                                    ${coin.symbol}
+                                    <span class="vela-tag">Vela ↗</span>
+                                </div>
+                                <div class="coin-volume">Объем: ${volFormatted}</div>
+                            </div>
+                        </div>
+
+                        <div class="coin-center">
+                            ${sparklineSvg}
+                        </div>
+
+                        <div class="coin-right">
+                            <div class="coin-price">$${priceFormatted}</div>
+                            <div class="coin-change ${changeClass}">${changeSign}${coin.change24h.toFixed(2)}%</div>
+                            <div class="coin-substats">Размах: ${coin.spread.toFixed(1)}%</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function generateMiniSparklineSvg(isUp) {
+            const color = isUp ? '#3fb950' : '#f85149';
+            const points = isUp 
+                ? "0,18 15,16 30,20 45,10 60,13 75,4 90,2"
+                : "0,4 15,10 30,7 45,16 60,13 75,20 90,24";
+            
+            return `
+                <svg class="sparkline" viewBox="0 0 90 26" preserveAspectRatio="none">
+                    <polyline fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${points}" />
+                </svg>
+            `;
+        }
+
+        function showHelpModal() {
+            alert(
+                "📱 Vela Crypto Screener\n\n" +
+                "1. Если у вас включен рынок 'Binance Spot', ВСЕ 800 монет гарантированно открываются на Binance!\n" +
+                "2. Если монета редкая (например, FOLD), переключите биржу в Vela на 'Авто (Vela найдет биржу)' — тогда Vela откроет биржу, где эта монета действительно торгуется, и экран не будет пустым!\n" +
+                "3. Нажатие на любую строку карточки сразу запускает приложение Vela."
+            );
+        }
+
+        setInterval(() => {
+            fetchMarketData(false);
+        }, 25000);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            fetchMarketData();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dd50269a416368',t:'MTc5NzkyMzQ5Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dd50269a416368',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
